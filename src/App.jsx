@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-const SHEETS_URL = "https://script.google.com/macros/s/AKfycbyNAHv41UPMbETcOV0v96sJongizQo62_2c_Wz_HTAdvoS_CdQgSUiWlO3oM1GMa2eL/exec";
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxrJpZ0FQcUGNrkBWd41jVwZnkwC4YBeB5XhXTqm1Is5bZP-YQ9vtr0tnzgRQEuvxBq/exec";
 
 const PHASES = [
   {
