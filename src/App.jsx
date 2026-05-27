@@ -59,7 +59,7 @@ const PHASES = [
       "[Proyecto] Tests unitarios + de integración",
       "[Proyecto] Docker Compose completo (app + postgres + redis + rabbitmq)",
       "[Proyecto] Deploy en Railway / Render / Fly.io",
-      "[Proyecto] OpenAPI bien documentado",
+      "[Proycto] OpenAPI bien documentado",
     ],
   },
   {
