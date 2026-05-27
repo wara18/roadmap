@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxrJpZ0FQcUGNrkBWd41jVwZnkwC4YBeB5XhXTqm1Is5bZP-YQ9vtr0tnzgRQEuvxBq/exec";
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbw_AHP-9rJWOsScnSR4rsRweAb3Grh2n3DsPZanBQzIZ3lUyIpImPpcVXwrgAWCynG_/exec";
 
 const PHASES = [
   {
@@ -96,7 +96,7 @@ async function saveToSheets(data) {
   await fetch(SHEETS_URL, {
     method: "POST",
     mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "text/plain" }, // ✅ header "simple"
     body: JSON.stringify(data),
   });
 }
