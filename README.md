@@ -1,16 +1,49 @@
-# React + Vite
+# Java Roadmap Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tracker personal para seguir mi progreso de **Junior → Mid Backend Java**
 
-Currently, two official plugins are available:
+## ¿Qué es?
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Una app React que guarda el progreso en Google Sheets, para poder abrirla desde cualquier dispositivo y que esté siempre sincronizada.
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React + hooks (sin librerías de estado)
+- **Persistencia:** Google Sheets vía Apps Script (doGet / doPost)
+- **Deploy:** Vercel / GitHub Pages
 
-## Expanding the ESLint configuration
+## Fases del roadmap
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Fase | Contenido | Duración |
+|------|-----------|----------|
+| Fase 0 | Bases sólidas de Spring Boot | Semanas 1-2 |
+| Fase 1 | Spring Boot intermedio-avanzado | Semanas 3-6 |
+| Fase 2 | Tecnologías profesionales | Mes 2-4 |
+| Fase 3 | Diferenciación y empleo | Mes 4-6.5 |
+
+## Cómo correrlo localmente
+
+```bash
+git clone https://github.com/tu-usuario/java-roadmap-tracker
+cd java-roadmap-tracker
+npm install
+npm run dev
+```
+
+## Configuración de Google Sheets para usarlo
+
+1. Crear un Google Sheet con una hoja llamada `Data`
+2. Ir a **Extensiones → Apps Script** y pegar el código de `apps-script/Code.gs`
+3. Publicar como Web App: **Implementar → Nueva implementación → Web App**
+   - Ejecutar como: **Yo**
+   - Acceso: **Cualquier persona**
+4. Copiar la URL generada y pegarla en `src/App.jsx` en la constante `SHEETS_URL`
+
+> Cada vez que modifiques el Apps Script, creá una **nueva implementación** (no edites la existente).
+
+## Métricas que trackea
+
+- Proyectos en GitHub (meta: 5)
+- Tests escritos (meta: 80+)
+- LeetCode Medium resueltos (meta: 80+)
+- Horas semanales de estudio (meta: 25+)
