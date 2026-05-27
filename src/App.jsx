@@ -59,7 +59,7 @@ const PHASES = [
       "[Proyecto] Tests unitarios + de integración",
       "[Proyecto] Docker Compose completo (app + postgres + redis + rabbitmq)",
       "[Proyecto] Deploy en Railway / Render / Fly.io",
-      "[Proycto] OpenAPI bien documentado",
+      "[Proyecto] OpenAPI bien documentado",
     ],
   },
   {
@@ -80,10 +80,28 @@ const METRICS = [
   { id: "github_projects", label: "Proyectos GitHub", target: 5, unit: "" },
   { id: "tests_written", label: "Tests escritos", target: 80, unit: "+" },
   { id: "leetcode", label: "LeetCode Medium", target: 80, unit: "+" },
-  { id: "weekly_hours", label: "Horas semanales", target: 25, unit: "+" },
 ];
 
-const DEFAULT_METRICS = { github_projects: 0, tests_written: 0, leetcode: 0, weekly_hours: 0 };
+const DEFAULT_METRICS = {
+  github_projects: 0,
+  tests_written: 0,
+  leetcode: 0,
+  weekly_hours: { week: null, hours: [0, 0, 0, 0, 0, 0, 0] },
+};
+
+function getWeekKey() {
+  const now = new Date();
+  const diff = now.getDay() === 0 ? -6 : 1 - now.getDay();
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diff);
+  return mon.toISOString().slice(0, 10);
+}
+
+function getWeeklyHours(metrics) {
+  const wh = metrics.weekly_hours;
+  if (!wh || wh.week !== getWeekKey()) return [0, 0, 0, 0, 0, 0, 0];
+  return wh.hours;
+}
 
 async function loadFromSheets() {
   const res = await fetch(SHEETS_URL);
@@ -96,7 +114,7 @@ async function saveToSheets(data) {
   await fetch(SHEETS_URL, {
     method: "POST",
     mode: "no-cors",
-    headers: { "Content-Type": "text/plain" }, // ✅ header "simple"
+    headers: { "Content-Type": "text/plain" },
     body: JSON.stringify(data),
   });
 }
@@ -105,11 +123,10 @@ export default function JavaRoadmapTracker() {
   const [checked, setChecked] = useState({});
   const [metrics, setMetrics] = useState(DEFAULT_METRICS);
   const [openPhase, setOpenPhase] = useState("phase0");
-  const [syncStatus, setSyncStatus] = useState("loading"); // loading | synced | saving | error
+  const [syncStatus, setSyncStatus] = useState("loading");
   const saveTimer = useRef(null);
   const initialized = useRef(false);
 
-  // Load from Sheets on mount
   useEffect(() => {
     setSyncStatus("loading");
     loadFromSheets()
@@ -127,7 +144,6 @@ export default function JavaRoadmapTracker() {
       });
   }, []);
 
-  // Debounced save on any change
   const triggerSave = (newChecked, newMetrics) => {
     if (!initialized.current) return;
     setSyncStatus("saving");
@@ -156,6 +172,17 @@ export default function JavaRoadmapTracker() {
     });
   };
 
+  const updateDay = (i, val) => {
+    const hours = getWeeklyHours(metrics);
+    const newHours = [...hours];
+    newHours[i] = Math.max(0, parseFloat(val) || 0);
+    setMetrics(prev => {
+      const next = { ...prev, weekly_hours: { week: getWeekKey(), hours: newHours } };
+      triggerSave(checked, next);
+      return next;
+    });
+  };
+
   const phaseProgress = (phase) => {
     const total = phase.items.length;
     const done = phase.items.filter((_, i) => checked[`${phase.id}_${i}`]).length;
@@ -178,6 +205,13 @@ export default function JavaRoadmapTracker() {
   };
   const status = statusConfig[syncStatus];
 
+  const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const WEEKLY_TARGET = 25;
+  const weekHours = getWeeklyHours(metrics);
+  const weekTotal = weekHours.reduce((a, b) => a + b, 0);
+  const weekPct = Math.min(100, Math.round((weekTotal / WEEKLY_TARGET) * 100));
+  const weekRemaining = Math.max(0, WEEKLY_TARGET - weekTotal);
+
   return (
     <div style={{ minHeight: "100vh", background: "#0A0A0F", color: "#E0E0E0", fontFamily: "'JetBrains Mono', 'Fira Code', monospace", padding: 0 }}>
       <style>{`
@@ -195,6 +229,8 @@ export default function JavaRoadmapTracker() {
         .metric-input { background: #111118; border: 1px solid #222; color: #E0E0E0; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; width: 80px; text-align: center; border-radius: 6px; padding: 4px 8px; outline: none; transition: border-color 0.2s; }
         .metric-input:focus { border-color: #444; }
         .metric-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+        .day-input { width: 44px; text-align: center; font-size: 18px; font-weight: 700; background: transparent; border: none; outline: none; font-family: 'JetBrains Mono', monospace; transition: color 0.2s; }
+        .day-input::-webkit-inner-spin-button { -webkit-appearance: none; }
         .progress-bar-track { height: 4px; background: #1A1A2E; border-radius: 2px; overflow: hidden; }
         .progress-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
         .big-progress-track { height: 8px; background: #1A1A2E; border-radius: 4px; overflow: hidden; }
@@ -212,7 +248,6 @@ export default function JavaRoadmapTracker() {
               <span style={{ color: "#1A1A2E" }}>—</span>
               <span style={{ fontSize: 11, letterSpacing: "0.2em", color: "#444", textTransform: "uppercase" }}>Junior → Mid</span>
             </div>
-            {/* Sync indicator */}
             <span style={{ fontSize: 10, color: status.color, letterSpacing: "0.05em" }} className={syncStatus === "saving" ? "saving-pulse" : ""}>
               {status.text}
             </span>
@@ -238,7 +273,7 @@ export default function JavaRoadmapTracker() {
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 24px 80px" }}>
 
-        {/* Metrics */}
+        {/* Métricas simples */}
         <div style={{ marginBottom: 32 }}>
           <div style={{ fontSize: 11, letterSpacing: "0.15em", color: "#444", textTransform: "uppercase", marginBottom: 16 }}>Métricas de éxito</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
@@ -259,6 +294,52 @@ export default function JavaRoadmapTracker() {
                 </div>
               );
             })}
+
+            {/* Weekly hours card — ocupa las 2 columnas */}
+            <div style={{ background: "#0D0D15", border: "1px solid #1A1A2E", borderRadius: 8, padding: "16px", gridColumn: "1 / -1" }}>
+              <div style={{ fontSize: 11, color: "#555", marginBottom: 12, letterSpacing: "0.05em" }}>Horas semanales</div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 16 }}>
+                {DAYS.map((day, i) => (
+                  <div key={day} style={{ background: "#111118", border: "1px solid #1A1A2E", borderRadius: 6, padding: "10px 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                    <span style={{ fontSize: 10, color: "#555", letterSpacing: "0.08em", textTransform: "uppercase" }}>{day}</span>
+                    <input
+                      type="number" min="0" max="24" step="0.5"
+                      value={weekHours[i] || 0}
+                      onChange={e => updateDay(i, e.target.value)}
+                      className="day-input"
+                      style={{ color: weekHours[i] > 0 ? "#E0E0E0" : "#333" }}
+                    />
+                    <div style={{ width: 6, height: 6, borderRadius: "50%", background: weekHours[i] > 0 ? "#00E676" : "#1A1A2E", transition: "background 0.2s" }} />
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 }}>
+                <div>
+                  <span style={{ fontSize: 28, fontWeight: 700, color: "#fff" }}>
+                    {weekTotal % 1 === 0 ? weekTotal : weekTotal.toFixed(1)}
+                  </span>
+                  <span style={{ fontSize: 13, color: "#333", marginLeft: 6 }}>/ {WEEKLY_TARGET}h</span>
+                </div>
+                <span style={{ fontSize: 16, fontWeight: 700, color: weekPct >= 100 ? "#00E676" : "#fff" }}>{weekPct}%</span>
+              </div>
+
+              <div className="progress-bar-track">
+                <div className="progress-bar-fill" style={{
+                  width: `${weekPct}%`,
+                  background: weekPct >= 100 ? "#00E676" : weekPct >= 60 ? "#00E5FF" : "#FF6D00",
+                }} />
+              </div>
+
+              <div style={{ marginTop: 8, fontSize: 11, color: "#555" }}>
+                {weekPct >= 100
+                  ? "✓ Meta semanal alcanzada"
+                  : weekTotal === 0
+                  ? "Ingresá las horas por día"
+                  : `Faltan ${weekRemaining % 1 === 0 ? weekRemaining : weekRemaining.toFixed(1)}h para la meta`}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -322,7 +403,7 @@ export default function JavaRoadmapTracker() {
           <div style={{ fontSize: 11, color: "#555", lineHeight: 1.8 }}>
             <span style={{ color: "#00E5FF" }}>⬡</span> Progreso sincronizado con Google Sheets — abrí en cualquier dispositivo.<br />
             <span style={{ color: "#7C4DFF" }}>⬡</span> Actualizá las métricas conforme avanzás — se guardan solos.<br />
-            <span style={{ color: "#FF6D00" }}>⬡</span> Hacé click en cada fase para expandirla y marcar temas.
+            <span style={{ color: "#FF6D00" }}>⬡</span> Las horas semanales se resetean automáticamente cada lunes.
           </div>
         </div>
       </div>
